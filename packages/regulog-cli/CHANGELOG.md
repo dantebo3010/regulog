@@ -5,6 +5,7 @@ All notable changes to `regulog-cli` are recorded here.
 ## [Unreleased]
 
 ### Fixed
+- `regulog verify --persist` records the SHA-256 content hash of the resolved regulations in `rule_pack_digests` instead of the rules-file path or pack name, and `regulog replay` reports `rule_pack_digest_drift` when the rules have changed since the proof was recorded. (#7)
 - `regulog process` reports unreadable PDFs as invalid input (exit 2) without writing an SRF. (#50)
 
 ## [0.3.0] - 2026-04-29
