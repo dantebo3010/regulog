@@ -57,7 +57,12 @@ def replay(
     settings = ctx.obj.get("settings") if ctx.obj else None
     json_output = json_flag or bool(settings and settings.json_output)
 
-    from regulog_core import ClientProfile, ComplianceVerifier, read_proof
+    from regulog_core import (
+        ClientProfile,
+        ComplianceVerifier,
+        content_hash_rule_pack,
+        read_proof,
+    )
 
     try:
         record = read_proof(proof_path)
@@ -107,6 +112,15 @@ def replay(
     except TypeError:
         result_dict = dict(result)
 
+    stored_digests = record.get("rule_pack_digests") or {}
+    stored_digest = stored_digests.get("resolved")
+    current_digest = content_hash_rule_pack(regulations=regulations, rules=None)
+    stored_is_digest = (
+        isinstance(stored_digest, str)
+        and len(stored_digest) == 64
+        and all(c in "0123456789abcdef" for c in stored_digest)
+    )
+    digest_drift = stored_is_digest and stored_digest != current_digest
     matches = bool(original.get("compliant")) == bool(result_dict.get("compliant"))
     diff: Dict[str, Any] = {}
     for key in ("compliant", "regulations_cited", "violations"):
@@ -119,6 +133,9 @@ def replay(
         "original_verdict_compliant": original.get("compliant"),
         "replay_verdict_compliant": result_dict.get("compliant"),
         "diff": diff,
+        "rule_pack_digest_drift": digest_drift,
+        "stored_rule_pack_digest": stored_digest,
+        "current_rule_pack_digest": current_digest,
     }
 
     if json_output:
@@ -127,7 +144,13 @@ def replay(
         table = Table(title="regulog replay", show_header=True, header_style="bold")
         table.add_column("field")
         table.add_column("value")
-        for k in ("proof_id", "matches", "original_verdict_compliant", "replay_verdict_compliant"):
+        for k in (
+            "proof_id",
+            "matches",
+            "original_verdict_compliant",
+            "replay_verdict_compliant",
+            "rule_pack_digest_drift",
+        ):
             table.add_row(str(k), str(payload[k]))
         print_rich(table)
         if diff:

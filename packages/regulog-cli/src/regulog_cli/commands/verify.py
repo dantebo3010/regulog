@@ -221,7 +221,12 @@ def verify(
     except (ValueError, KeyError, json.JSONDecodeError, OSError) as exc:
         exit_with(EXIT_INVALID_INPUT, f"[red]error[/red]: {exc}")
 
-    from regulog_core import ComplianceVerifier, make_proof_record, write_proof
+    from regulog_core import (
+        ComplianceVerifier,
+        content_hash_rule_pack,
+        make_proof_record,
+        write_proof,
+    )
 
     backend = pack if isinstance(pack, dict) and pack.get("verifier_factory") else None
     if backend is None and (facts_payload is not None or certify or llm_facts
@@ -274,7 +279,7 @@ def verify(
                 },
                 verdict=result_dict,
                 rule_pack_digests={
-                    "resolved": rules_pack or (str(rules_file) if rules_file else "")},
+                    "resolved": content_hash_rule_pack(regulations=regulations, rules=None)},
                 regulog_version="0.3.0",
             )
         path = write_proof(record, persist)
