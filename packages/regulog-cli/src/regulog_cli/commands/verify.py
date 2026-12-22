@@ -222,11 +222,11 @@ def verify(
         exit_with(EXIT_INVALID_INPUT, f"[red]error[/red]: {exc}")
 
     from regulog_core import (
-            ComplianceVerifier,
-            content_hash_rule_pack,
-            make_proof_record,
-            write_proof,
-        )
+        ComplianceVerifier,
+        content_hash_rule_pack,
+        make_proof_record,
+        write_proof,
+    )
 
     backend = pack if isinstance(pack, dict) and pack.get("verifier_factory") else None
     if backend is None and (facts_payload is not None or certify or llm_facts
